@@ -52,8 +52,8 @@ def main() -> None:
                 c_gt, c_raster, c_model = crop([gt, raster[j], model[j]], gt)
                 with torch.no_grad():
                     lp = lpips_fn(chw(c_model, device) * 2 - 1, chw(c_gt, device) * 2 - 1).item()
-                rows.append(dict(arm=arm, scene=scene, view=v, psnr=psnr(c_model, c_gt), lpips=lp,
-                                 raster_psnr=psnr(c_raster, c_gt)))
+                rows.append({"arm": arm, "scene": scene, "view": v, "psnr": psnr(c_model, c_gt), "lpips": lp,
+                             "raster_psnr": psnr(c_raster, c_gt)})
         sel = [r for r in rows if r["arm"] == arm]
         print(f"{arm}: PSNR {np.mean([r['psnr'] for r in sel]):.2f}  LPIPS {np.mean([r['lpips'] for r in sel]):.4f}  "
               f"(gsplat on input {np.mean([r['raster_psnr'] for r in sel]):.2f})  {ckpt}", flush=True)

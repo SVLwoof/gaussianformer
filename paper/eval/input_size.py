@@ -46,8 +46,8 @@ def main() -> None:
         for value, g in inputs.items():
             with torch.no_grad():
                 ras = rasterize(g, viewmats, Ks).cpu().numpy()
-            row = dict(scene=scene, value=value,
-                       raster=float(np.mean([psnr(*crop([ras[j], gt[j]], gt[j])) for j in range(len(VIEWS))])))
+            row = {"scene": scene, "value": value,
+                   "raster": float(np.mean([psnr(*crop([ras[j], gt[j]], gt[j])) for j in range(len(VIEWS))]))}
             for arm, pipe in pipes.items():
                 m = np.concatenate([pipe(g, torch.from_numpy(c2w[j:j + 1]), 45.0).float().clamp(0, 1).cpu().numpy()
                                     for j in range(len(VIEWS))])
@@ -57,7 +57,7 @@ def main() -> None:
         print(name, flush=True)
     for value in dict.fromkeys(r["value"] for r in rows):
         sel = [r for r in rows if r["value"] == value]
-        print(f"{str(value):10s} " + "  ".join(f"{k} {np.mean([r[k] for r in sel]):6.2f}" for k in (*pipes, "raster")))
+        print(f"{value!s:10s} " + "  ".join(f"{k} {np.mean([r[k] for r in sel]):6.2f}" for k in (*pipes, "raster")))
     base = {r["scene"]: r for r in rows if r["value"] == 20000}
     for value in (10000, 40000):
         loss = {k: {r["scene"]: r[k] - base[r["scene"]][k] for r in rows if r["value"] == value} for k in pipes}

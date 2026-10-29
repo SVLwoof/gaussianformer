@@ -35,9 +35,9 @@ def cut_region(g: dict[str, np.ndarray], center: np.ndarray, half: float, up: st
     inside = (np.abs(rel) < half).all(1) & (g["scales"].max(1) < 0.25 * half)
     R, s = TO_Y_UP[up], 0.45 / half
     rot = roma.unitquat_to_rotmat(torch.from_numpy(g["rotations"][inside])[:, [1, 2, 3, 0]])
-    return dict(means=(rel[inside] @ R.T * s).astype(np.float32), scales=g["scales"][inside] * s,
-                rotations=roma.rotmat_to_unitquat(torch.from_numpy(R) @ rot)[:, [3, 0, 1, 2]].numpy(),
-                colors=g["colors"][inside], opacities=g["opacities"][inside])
+    return {"means": (rel[inside] @ R.T * s).astype(np.float32), "scales": g["scales"][inside] * s,
+            "rotations": roma.rotmat_to_unitquat(torch.from_numpy(R) @ rot)[:, [3, 0, 1, 2]].numpy(),
+            "colors": g["colors"][inside], "opacities": g["opacities"][inside]}
 
 
 def figure_box(ref: np.ndarray, pad: int = 10) -> tuple[int, int, int, int]:

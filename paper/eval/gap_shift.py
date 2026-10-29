@@ -8,6 +8,7 @@ displaced or unrelated.
   python -m paper.eval.gap_shift --crops gap_crops/ --out gap_shift.jsonl
 """
 import argparse
+import itertools
 import json
 from pathlib import Path
 
@@ -45,7 +46,7 @@ def band_coherence(x: np.ndarray, ref: np.ndarray) -> list[float]:
     fy, fxx = np.meshgrid(np.fft.fftfreq(H), np.fft.fftfreq(W), indexing="ij")
     rad = np.sqrt(fy ** 2 + fxx ** 2)[..., None].repeat(3, -1)
     out = []
-    for lo, hi in zip(EDGES[:-1], EDGES[1:]):
+    for lo, hi in itertools.pairwise(EDGES):
         m = (rad >= lo) & (rad < hi)
         num = np.real((fx[m] * np.conj(fr[m])).sum())
         out.append(float(num / np.sqrt((np.abs(fx[m]) ** 2).sum() * (np.abs(fr[m]) ** 2).sum() + 1e-12)))
@@ -61,7 +62,7 @@ def main() -> None:
     for refp in sorted(a.crops.glob("*_reference.png")):
         stem = refp.name[: -len("_reference.png")]
         ref = iio.imread(refp)[..., :3] / 255.0
-        row = dict(view=stem)
+        row = {"view": stem}
         for k in ("model", "raster"):
             x = iio.imread(a.crops / f"{stem}_{k}.png")[..., :3] / 255.0
             row[f"{k}_mse"], row[f"{k}_mse_shift"] = tile_shift_mse(x, ref)

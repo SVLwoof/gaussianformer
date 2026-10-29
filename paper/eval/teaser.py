@@ -65,7 +65,7 @@ def main() -> None:
     for scene, v in picks:  # the evaluation crop of the reference, resized to 512 px
         ims = {key: np.asarray(Image.open(a.out / f"s{scene:04d}_v{v}_{key}.png"), np.float32) / 255
                for key in ("model", "gt")}
-        tiles = dict(zip(("model", "reference"), crop([ims["model"], ims["gt"]], ims["gt"])))
+        tiles = dict(zip(("model", "reference"), crop([ims["model"], ims["gt"]], ims["gt"]), strict=True))
         for key, im in tiles.items():
             Image.fromarray((im * 255).round().astype(np.uint8)).save(a.out / f"{scene:04d}_{key}.png")
         print(f"pick {scene} view {v}: {scores[f'{scene}_{v}']:.2f} dB", flush=True)

@@ -73,7 +73,7 @@ def evaluate(step: int) -> dict:
         pred = model_forward(model, G, mask, C2W[EVAL_VIEWS][None], FOV[EVAL_VIEWS][None], 512, tf32_view=True)
     model.train()
     img = (10.0 ** pred[0].float() - 1.0).clamp(0, 1).cpu().numpy()
-    row = dict(step=step, mode=MODE, scene=SCENE, psnr=[], lpips=[], raster_psnr=[])
+    row = {"step": step, "mode": MODE, "scene": SCENE, "psnr": [], "lpips": [], "raster_psnr": []}
     for j, v in enumerate(EVAL_VIEWS):
         c_gt, c_raster, c_model = crop([gt[v], raster[j], img[j]], gt[v])
         row["psnr"].append(psnr(c_model, c_gt)); row["raster_psnr"].append(psnr(c_raster, c_gt))

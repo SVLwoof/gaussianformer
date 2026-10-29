@@ -25,7 +25,8 @@ def main() -> None:
     raster = [np.mean([r["raster_psnr"] for r in rs]) for rs in by_scene.values()]
     edges = np.arange(22, 56, 2)
     hm, hr = np.histogram(model, edges)[0], np.histogram(raster, edges)[0]
-    lines = ["lo model gsplat"] + [f"{lo} {m} {r}" for lo, m, r in zip(edges[:-1], hm, hr)] + [f"{edges[-1]} 0 0"]
+    rows = [f"{lo} {m} {r}" for lo, m, r in zip(edges[:-1], hm, hr, strict=True)]
+    lines = ["lo model gsplat", *rows, f"{edges[-1]} 0 0"]
     a.out.write_text("\n".join(lines) + "\n")
     print(f"{len(model)} objects: model {min(model):.1f} to {max(model):.1f} dB, median {np.median(model):.1f}; "
           f"gsplat {min(raster):.1f} to {max(raster):.1f} dB")

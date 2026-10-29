@@ -39,7 +39,7 @@ def main() -> None:
     for scene in sorted({s for s, _ in boxes}):
         name = f"scene_{scene:04d}"
         views = sorted(v for s, v in boxes if s == scene)
-        g, c2w, fov = load_gaussians(a.data / "h5s" / f"{name}.h5")
+        g, c2w, _fov = load_gaussians(a.data / "h5s" / f"{name}.h5")
         gd = torch.from_numpy(g).to(device)
         viewmats, Ks = (torch.from_numpy(x).to(device) for x in to_gsplat(c2w[views]))
         with torch.no_grad():
@@ -49,7 +49,7 @@ def main() -> None:
                 viewmats=viewmats, Ks=Ks, width=512, height=512, sh_degree=None, eps2d=0.3, render_mode="RGB",
                 near_plane=0.01, packed=False)
             C = len(views)
-            gs_ids, pix_ids, cam_ids = rasterize_to_indices_in_range(
+            _gs_ids, pix_ids, cam_ids = rasterize_to_indices_in_range(
                 0, 1 << 20, torch.ones(C, 512, 512, device=device), meta["means2d"], meta["conics"],
                 meta["opacities"], 512, 512, meta["tile_size"], meta["isect_offsets"], meta["flatten_ids"])
             count = torch.bincount(cam_ids.long() * 512 * 512 + pix_ids.long(), minlength=C * 512 * 512)
@@ -62,8 +62,8 @@ def main() -> None:
             ref = ims["reference"]
             mask = (ref.mean(-1) > 0.02) | (cnt > 0)
             b = np.digitize(cnt, BINS[1:-1])
-            row = dict(scene=scene, view=v, mean_overlap=float(cnt[mask].mean()),
-                       median_overlap=float(np.median(cnt[mask])))
+            row = {"scene": scene, "view": v, "mean_overlap": float(cnt[mask].mean()),
+                   "median_overlap": float(np.median(cnt[mask]))}
             for k in ("model", "raster"):
                 se = ((ims[k] - ref) ** 2).sum(-1)
                 acc[f"{k}_se"] += np.bincount(b[mask], se[mask], minlength=len(BINS) - 1)

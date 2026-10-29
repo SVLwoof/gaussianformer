@@ -31,7 +31,7 @@ def path_cameras() -> np.ndarray:
     elev = 0.25 + 0.15 * np.sin(4 * np.pi * t + 0.7)              # fraction of the radius
     theta = 2 * np.pi * t + 0.13                                  # offset so no frame repeats a training view
     return np.stack([look_at(np.array([r * np.cos(a), e * r, r * np.sin(a)], np.float32), np.zeros(3, np.float32),
-                             np.array([0, 1, 0], np.float32)) for r, e, a in zip(radius, elev, theta)])
+                             np.array([0, 1, 0], np.float32)) for r, e, a in zip(radius, elev, theta, strict=True)])
 
 
 def render_path(pipe, data: Path, scene: int, device) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -70,9 +70,9 @@ def main() -> None:
         per_frame_input = [psnr(*crop([inp[i], gt[i]], gt[i])[::-1]) for i in range(FRAMES)]
         dm, dg, di = np.diff(model, axis=0), np.diff(gt, axis=0), np.diff(inp, axis=0)
         temporal = lambda d: 10 * np.log10(1 / (np.mean((d - dg) ** 2) + 1e-12))
-        rows.append(dict(scene=scene, psnr_mean=float(np.mean(per_frame)), psnr_min=float(np.min(per_frame)),
-                         psnr_std=float(np.std(per_frame)), input_psnr_mean=float(np.mean(per_frame_input)),
-                         temporal_psnr=float(temporal(dm)), input_temporal_psnr=float(temporal(di))))
+        rows.append({"scene": scene, "psnr_mean": float(np.mean(per_frame)), "psnr_min": float(np.min(per_frame)),
+                     "psnr_std": float(np.std(per_frame)), "input_psnr_mean": float(np.mean(per_frame_input)),
+                     "temporal_psnr": float(temporal(dm)), "input_temporal_psnr": float(temporal(di))})
         if k < a.videos:
             video = np.concatenate([gt, model], axis=2)
             iio.imwrite(a.out / f"scene_{scene:04d}_reference_vs_model.mp4", (video * 255).round().astype(np.uint8),

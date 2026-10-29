@@ -58,10 +58,10 @@ def main() -> None:
         except (torch.OutOfMemoryError, RuntimeError) as e:
             print("  failed:", str(e)[:120], flush=True)
             torch.cuda.empty_cache()
-            return dict(model=None, raster=None)
+            return {"model": None, "raster": None}
         pairs = [crop([gt[j], model[j], from_input[j]], gt[j]) for j in range(len(VIEWS))]
-        return dict(model=float(np.mean([psnr(m, g) for g, m, _ in pairs])),
-                    raster=float(np.mean([psnr(r, g) for g, _, r in pairs])))
+        return {"model": float(np.mean([psnr(m, g) for g, m, _ in pairs])),
+                "raster": float(np.mean([psnr(r, g) for g, _, r in pairs]))}
 
     rows = []
     for scene in objects(a.objects, a.limit):
@@ -101,10 +101,10 @@ def main() -> None:
     for key in dict.fromkeys((r["factor"], r["value"]) for r in rows):
         sel = [r for r in rows if (r["factor"], r["value"]) == key and r["model"] is not None]
         if sel:
-            print(f"{key[0]:18s} {str(key[1]):10s} model {np.mean([r['model'] for r in sel]):6.2f}  "
+            print(f"{key[0]:18s} {key[1]!s:10s} model {np.mean([r['model'] for r in sel]):6.2f}  "
                   f"rasterized input {np.mean([r['raster'] for r in sel]):6.2f}  (n={len(sel)})")
         else:
-            print(f"{key[0]:18s} {str(key[1]):10s} failed")
+            print(f"{key[0]:18s} {key[1]!s:10s} failed")
 
 
 if __name__ == "__main__":

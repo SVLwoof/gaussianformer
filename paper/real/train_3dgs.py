@@ -158,9 +158,9 @@ def main() -> None:
         np.savez(a.out / "cameras.npz", c2w=c2w_new.float().numpy(), K=Ks.cpu().numpy(), width=W, height=H,
                  names=np.array([n for n, *_ in images]), test=test.numpy())
         cam_dist = c2w_new[:, :3, 3].norm(dim=1)
-        summary = dict(gaussians=len(means), steps=a.steps, heldout_psnr=float(np.mean(psnrs)),
-                       minutes=(time.time() - t0) / 60, camera_distance_mean=float(cam_dist.mean()),
-                       camera_distance_min=float(cam_dist.min()), camera_height_mean=float(c2w_new[:, 1, 3].mean()))
+        summary = {"gaussians": len(means), "steps": a.steps, "heldout_psnr": float(np.mean(psnrs)),
+                   "minutes": (time.time() - t0) / 60, "camera_distance_mean": float(cam_dist.mean()),
+                   "camera_distance_min": float(cam_dist.min()), "camera_height_mean": float(c2w_new[:, 1, 3].mean())}
         (a.out / "train.json").write_text(json.dumps(summary, indent=1))
         print(summary)
 

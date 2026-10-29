@@ -33,8 +33,8 @@ def main() -> None:
             v = gt_path.stem.split("_v")[1]
             gt, m, r = read_png(gt_path), read_png(d / f"model_n{a.keep}_v{v}.png"), read_png(d / f"raster_n{a.keep}_v{v}.png")
             c_gt, c_m, c_r = crop([gt, m, r], gt)
-            views.append(dict(scene=name, view=int(v), model_crop=psnr(c_m, c_gt), raster_crop=psnr(c_r, c_gt),
-                              model_frame=psnr(m, gt), raster_frame=psnr(r, gt), tiles=(c_gt, c_r, c_m)))
+            views.append({"scene": name, "view": int(v), "model_crop": psnr(c_m, c_gt), "raster_crop": psnr(c_r, c_gt),
+                          "model_frame": psnr(m, gt), "raster_frame": psnr(r, gt), "tiles": (c_gt, c_r, c_m)})
         best, worst = max(views, key=lambda x: x["model_crop"]), min(views, key=lambda x: x["model_crop"])
         for tag, x in (("best", best), ("worst", worst)):
             c_gt, c_r, c_m = x["tiles"]

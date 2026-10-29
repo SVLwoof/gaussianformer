@@ -71,7 +71,7 @@ def evaluate_objects(pipe, data: Path, scenes: list[int], full_dir: Path | None,
         model = render_model(pipe, g, c2w, fov)
         for j, v in enumerate(ids):
             ref, mask = refs[j], None if alpha is None else alpha[j] > 0.5
-            row = dict(scene=scene, view=v, distance=DISTANCE[v])
+            row = {"scene": scene, "view": v, "distance": DISTANCE[v]}
             for key, im in (("model", model[j]), ("raster", raster[j])):
                 c_im, c_ref = crop([im, ref], ref)
                 row[f"{key}_psnr"] = psnr(c_im, c_ref)

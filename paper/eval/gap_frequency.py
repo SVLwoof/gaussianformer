@@ -18,6 +18,7 @@ holds everything above 1/4 up to the corner (0.71). Per band: err_share = the ba
   python -m paper.eval.gap_frequency --data data/val --out gap_frequency.jsonl --crops gap_crops/
 """
 import argparse
+import itertools
 import json
 from pathlib import Path
 
@@ -32,7 +33,7 @@ from paper.eval.protocol import VIEWS, objects, rasterize, read_png
 from training.dataset import load_gaussians
 
 EDGES = [0, 1 / 64, 1 / 32, 1 / 16, 1 / 8, 1 / 4, 1.0]
-BANDS = [f"{a:.4f}-{b:.4f}" if b < 1 else f"{a:.4f}-0.7071" for a, b in zip(EDGES[:-1], EDGES[1:])]
+BANDS = [f"{a:.4f}-{b:.4f}" if b < 1 else f"{a:.4f}-0.7071" for a, b in itertools.pairwise(EDGES)]
 
 
 def box(ref: np.ndarray, pad: int = 12) -> tuple[int, int, int, int]:
@@ -111,16 +112,16 @@ def main() -> None:
             ref, mo, ra = (u8[k].astype(np.float64) / 255.0 for k in ("reference", "model", "raster"))
             h, w = ref.shape[:2]
             idx = band_index(h, w)
-            row = dict(scene=scene, view=v, box=[int(y0), int(y1), int(x0), int(x1)],
-                       eval_model_psnr=psnr(e_model, e_gt), eval_raster_psnr=psnr(e_raster, e_gt),
-                       native_model_psnr=psnr(mo, ref), native_raster_psnr=psnr(ra, ref))
+            row = {"scene": scene, "view": v, "box": [int(y0), int(y1), int(x0), int(x1)],
+                   "eval_model_psnr": psnr(e_model, e_gt), "eval_raster_psnr": psnr(e_raster, e_gt),
+                   "native_model_psnr": psnr(mo, ref), "native_raster_psnr": psnr(ra, ref)}
             row["hann"] = spectral(ref, mo, ra, np.outer(np.hanning(h), np.hanning(w)), idx)
             row["tukey"] = spectral(ref, mo, ra, np.outer(tukey(h), tukey(w)), idx)
             gray = ref.mean(-1)
             grad = np.hypot(ndimage.sobel(gray, 0), ndimage.sobel(gray, 1))
             # exactly the top 10% by rank (a quantile threshold breaks on views where > 90% of the crop has no gradient)
             edge = np.zeros(grad.size, bool)
-            edge[np.argsort(grad, axis=None, kind="stable")[-int(round(0.1 * grad.size)):]] = True
+            edge[np.argsort(grad, axis=None, kind="stable")[-round(0.1 * grad.size):]] = True
             edge = edge.reshape(grad.shape)
             flat_obj = ~edge & (gray > 0.02)
             row["edge_frac"] = float(edge.mean())
