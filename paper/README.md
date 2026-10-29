@@ -7,7 +7,7 @@ a `.pt` checkpoint of `training/train.py`. Most take `--limit N` to run on the f
 
 The expected numbers are the paper's. Every model number is measured in bf16, the training precision and the
 pipeline's default. The numbers below were reproduced with this package on NVIDIA L40S and A40 GPUs, torch 2.9.1 and
-gsplat 1.5.3; single views change by a few hundredths of a dB with the GPU type, means over objects by about 0.01 dB.
+gsplat 1.5.3; single views change by up to about 0.1 dB with the GPU type, means over objects by about 0.01 dB.
 Three steps draw random numbers: the fine-tune of a splat pruned again (`gaussianformer.splat.prune`, used by the
 input-size rows and the real captures), the training of the real-capture splats, and the training runs. Numbers that
 depend on them vary in the last digits.

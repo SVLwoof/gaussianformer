@@ -62,7 +62,7 @@ def main() -> None:
         with torch.no_grad():
             rt, rd, _ = measure(lambda: rasterize(x, viewmats, Ks, clamp=False), n=20)
         print(f"{len(x):>8} {mt:>10.1f} {mp:>32.2f} {rt:>10.2f} {rd:>18.3f}", flush=True)
-        x = None  # free the input before the next prune
+        x = None
 
 
 if __name__ == "__main__":
