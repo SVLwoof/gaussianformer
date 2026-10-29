@@ -2,7 +2,7 @@
 
 Every table and figure of the paper comes from a command below. Run the commands from the repository root in its
 environment: `uv sync`, then prefix each command with `uv run` or activate `.venv`. The evaluation scripts use the
-final model `shahafvl/gaussianformer-v22` unless `--model` names another Hugging Face id, a local model directory or
+final model `shahafvl/gaussianformer-v22` unless `--model` names another Hugging Face ID, a local model directory or
 a `.pt` checkpoint of `training/train.py`. Most take `--limit N` to run on the first N objects only.
 
 The expected numbers are the paper's. Every model number is measured in bf16, the training precision and the
