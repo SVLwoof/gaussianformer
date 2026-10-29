@@ -58,7 +58,7 @@ def main() -> None:
     ap.add_argument("--keeps", default="20000,80000,160000", help="input sizes")
     ap.add_argument("--radius", type=float, default=1.7)
     ap.add_argument("--upper", action="store_true", help="only the orbit cameras above the horizon")
-    ap.add_argument("--model", default="shahafvl/gaussianformer")
+    ap.add_argument("--model", default="shahafvl/gaussianformer-v22")
     ap.add_argument("--figure_views", default=None, help="views to crop for the figure, e.g. 1,4")
     ap.add_argument("--figure_keep", type=int, default=80000)
     a = ap.parse_args()

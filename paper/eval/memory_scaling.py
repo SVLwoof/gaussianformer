@@ -41,7 +41,7 @@ def main() -> None:
     ap.add_argument("--center", default="0,-0.5,0")
     ap.add_argument("--half", type=float, default=3.0)
     ap.add_argument("--keeps", default="20000,40000,80000,160000,320000,640000")
-    ap.add_argument("--model", default="shahafvl/gaussianformer")
+    ap.add_argument("--model", default="shahafvl/gaussianformer-v22")
     a = ap.parse_args()
     device = torch.device("cuda")
     full = cut_region(read_ply(a.ply), np.array([float(x) for x in a.center.split(",")], np.float32), a.half, "y")

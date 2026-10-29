@@ -2,7 +2,7 @@
 bins from 22 to 54 dB, from the rows of paper/eval/metrics.py. Writes the pgfplots table (ybar interval, so the last
 row only closes the axis).
 
-  python -m paper.eval.histogram --rows heldout300.jsonl --out figures/data/heldout_hist.dat
+  python -m paper.eval.histogram --rows fresh300.jsonl --out figures/data/heldout_hist.dat
 """
 import argparse
 import json

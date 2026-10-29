@@ -3,11 +3,12 @@ the model, and the absolute error of both against the reference (mean over chann
 color map), all on evaluate.py's crop. Writes <scene>_{reference,gsplat,model,error_gsplat,error_model}.png.
 
 The objects are given (--objects, at --view), or picked from the per-view rows of paper/eval/metrics.py: at
-percentiles of the per-object model PSNR (--percentiles, at --view), or the --worst objects, each at its worst view.
+percentiles of the per-object model PSNR over the 4 evaluation views (--percentiles, at --view), or the --worst
+objects, each at its worst of those views.
 
-  python -m paper.eval.tiles --out figures/qualitative --objects 604,95,820
-  python -m paper.eval.tiles --out figures/qualitative --rows heldout300.jsonl --percentiles 10,50,90
-  python -m paper.eval.tiles --out figures/failures --rows heldout300.jsonl --worst 4
+  python -m paper.eval.tiles --out figures/qualitative --objects 1149,640,225
+  python -m paper.eval.tiles --out figures/qualitative --rows fresh300.jsonl --percentiles 10,50,90
+  python -m paper.eval.tiles --out figures/failures --rows fresh300.jsonl --worst 4
 """
 import argparse
 import json
@@ -20,7 +21,7 @@ from PIL import Image
 
 from evaluate import crop, load_model, psnr
 from gaussianformer.utils.cameras import to_gsplat
-from paper.eval.protocol import rasterize, read_png
+from paper.eval.protocol import VIEWS, rasterize, read_png
 from training.dataset import load_gaussians
 
 ANCHORS = np.array([[0, 0, 4], [87, 16, 110], [188, 55, 84], [249, 142, 9], [252, 255, 164]], np.float32) / 255
@@ -35,7 +36,7 @@ def colormap(e: np.ndarray) -> np.ndarray:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", default="shahafvl/gaussianformer")
+    ap.add_argument("--model", default="shahafvl/gaussianformer-v22")
     ap.add_argument("--data", type=Path, default=Path("data/val"))
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--objects", default=None, help="comma-separated object indices")
@@ -52,7 +53,8 @@ def main() -> None:
         by_scene = defaultdict(list)
         for line in a.rows.read_text().splitlines():
             r = json.loads(line)
-            by_scene[r["scene"]].append(r)
+            if r["view"] in VIEWS and r.get("distance", 1.7) == 1.7:  # the 4 evaluation views of the paper
+                by_scene[r["scene"]].append(r)
         mean = {s: np.mean([r["model_psnr"] for r in rs]) for s, rs in by_scene.items()}
         order = sorted(mean, key=mean.get)
         if a.percentiles:  # the object at rank ceil(q n / 100) of n, counted from 1

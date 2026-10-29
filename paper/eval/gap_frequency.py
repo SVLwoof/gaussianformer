@@ -77,7 +77,7 @@ def spectral(ref, model, raster, window, idx) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", default="shahafvl/gaussianformer")
+    ap.add_argument("--model", default="shahafvl/gaussianformer-v22")
     ap.add_argument("--data", type=Path, default=Path("data/val"))
     ap.add_argument("--objects", type=Path, default=Path("data/splits/heldout300.json"))
     ap.add_argument("--limit", type=int, default=None, help="only the first N objects")

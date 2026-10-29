@@ -1,8 +1,8 @@
 """Teaser figure: held-out objects rendered by the model next to gsplat of the full splat (the reference), from orbit
 views 0, 2, 5, 9 and 12 at distance 1.3 (inside the training range, not a training distance). Writes
 s<scene>_v<view>_{model,gt}.png and scores.json (PSNR on evaluate.py's crop) for every candidate, and the figure
-tiles <scene>_{model,reference}.png of the picks: a square box around the reference's object with a 14 px margin,
-resized to 512 px. The defaults are the paper's 50 candidates, picked by eye from the 300 (large, detailed, no
+tiles <scene>_{model,reference}.png of the picks: evaluate.py's crop of the reference, and for --zoom the 96 x 96
+window of its tile with the most reference detail (Sobel energy), upscaled 3x (<scene>_zoom_{model,reference}.png). The defaults are the paper's 50 candidates, picked by eye from the 300 (large, detailed, no
 recognizable characters), and its six picks. Needs <data>/full_h5s (paper/data/full_splats.py).
 
   python -m paper.eval.teaser --data data/val --out figures/teaser/
@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from PIL import Image
+from scipy import ndimage
 
 from evaluate import crop, load_model, psnr
 from gaussianformer.splat import to_tensor
@@ -30,11 +31,12 @@ VIEWS = [0, 2, 5, 9, 12]
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", default="shahafvl/gaussianformer")
+    ap.add_argument("--model", default="shahafvl/gaussianformer-v22")
     ap.add_argument("--data", type=Path, default=Path("data/val"), help="directory with h5s/ and full_h5s/")
     ap.add_argument("--objects", default=CANDIDATES, help="comma-separated object indices")
     ap.add_argument("--picks", default=PICKS, help="object:view pairs for the figure")
     ap.add_argument("--radius", type=float, default=1.3)
+    ap.add_argument("--zoom", type=int, default=631, help="pick with a zoomed close-up")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -60,16 +62,22 @@ def main() -> None:
         print(name, [round(scores[f"{scene}_{v}"], 1) for v in VIEWS], flush=True)
     (a.out / "scores.json").write_text(json.dumps(scores))
 
-    for scene, v in picks:
-        ims = {key: Image.open(a.out / f"s{scene:04d}_v{v}_{key}.png") for key in ("model", "gt")}
-        ys, xs = np.where(np.asarray(ims["gt"], np.float32).mean(-1) / 255 > 0.02)
-        cy, cx = (ys.min() + ys.max()) // 2, (xs.min() + xs.max()) // 2
-        half = max(ys.max() - ys.min(), xs.max() - xs.min()) // 2 + 14
-        for key, name in (("model", "model"), ("gt", "reference")):
-            ims[key].crop((cx - half, cy - half, cx + half, cy + half)).resize((512, 512), Image.LANCZOS).save(
-                a.out / f"{scene:04d}_{name}.png")
+    for scene, v in picks:  # the evaluation crop of the reference, resized to 512 px
+        ims = {key: np.asarray(Image.open(a.out / f"s{scene:04d}_v{v}_{key}.png"), np.float32) / 255
+               for key in ("model", "gt")}
+        tiles = dict(zip(("model", "reference"), crop([ims["model"], ims["gt"]], ims["gt"])))
+        for key, im in tiles.items():
+            Image.fromarray((im * 255).round().astype(np.uint8)).save(a.out / f"{scene:04d}_{key}.png")
         print(f"pick {scene} view {v}: {scores[f'{scene}_{v}']:.2f} dB", flush=True)
-
+        if scene == a.zoom:  # the 96 x 96 window with the most reference detail, upscaled 3x
+            gray = tiles["reference"].mean(-1)
+            energy = ndimage.uniform_filter(np.hypot(ndimage.sobel(gray, 0), ndimage.sobel(gray, 1)) ** 2, 96)[48:-48, 48:-48]
+            y, x = np.unravel_index(np.argmax(energy), energy.shape)
+            for key, im in tiles.items():
+                zoom = np.repeat(np.repeat(im[y:y + 96, x:x + 96], 3, 0), 3, 1)
+                Image.fromarray((zoom * 255).round().astype(np.uint8)).save(a.out / f"{scene:04d}_zoom_{key}.png")
+            print(f"zoom of {scene}: rows {y}, columns {x}, PSNR "
+                  f"{psnr(tiles['model'][y:y + 96, x:x + 96], tiles['reference'][y:y + 96, x:x + 96]):.2f} dB")
 
 if __name__ == "__main__":
     main()

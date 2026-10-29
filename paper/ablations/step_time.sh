@@ -4,9 +4,9 @@
 # The trainer prints the mean time of every 100 steps, and the time per step is the mean of its lines at steps 300
 # and 400. Peak memory is the largest nvidia-smi reading during the run, so the machine should show one GPU.
 #
-#   paper/ablations/step_time.sh            (ARMS="full dense patch8 no_rope2d" by default)
+#   paper/ablations/step_time.sh            (ARMS="pre no_footprint" by default: windowed and dense cross-attention)
 set -euo pipefail
-ARMS=${ARMS:-full dense patch8 no_rope2d}
+ARMS=${ARMS:-pre no_footprint}
 TMP=$(mktemp -d)
 # two validation objects (validation runs once, at the end)
 python -c "import json; print(json.load(open('data/splits/val100.json'))[:2])" > "$TMP/val.json"
