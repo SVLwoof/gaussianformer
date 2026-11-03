@@ -141,8 +141,8 @@ For each object of [Objaverse_Splats](https://huggingface.co/datasets/ShapeSplat
 
 1. Normalize the splat and render 28 ground-truth views of it with gsplat: 14 at distance 1.7, 7 each at 1.15 and
    2.45.
-2. Keep its 20k most important Gaussians ([LightGaussian](https://github.com/VITA-Group/LightGaussian) score) and
-   fine-tune them to match the full splat.
+2. Keep its 20k most important Gaussians (a score adapted from
+   [LightGaussian](https://github.com/VITA-Group/LightGaussian)) and fine-tune them to match the full splat.
 
 The result is `data/{train,val}/h5s/scene_*.h5` (inputs and cameras) and `data/{train,val}/renders/` (targets):
 26,820 training and 1,806 validation objects.
