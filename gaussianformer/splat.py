@@ -9,8 +9,8 @@ frame, [N, 14] = pos(3) | scale(3) | quat wxyz(4) | rgb(3) | opacity(1):
     opacity  sigmoid(opacity)
 
 The object is centered on its median position, turned Y-up and scaled so its largest coordinate is 0.45, and
-pruned to about 20k Gaussians (the size the model is trained on) by LightGaussian importance, followed by a
-short fine-tune of the kept Gaussians against the full splat.
+pruned to about 20k Gaussians (the size the model is trained on) by an importance score adapted from LightGaussian,
+followed by a short fine-tune of the kept Gaussians against the full splat.
 
   from gaussianformer.splat import load_ply
   gaussians = load_ply("object.ply", up="z")   # [N, 14] tensor on the GPU
@@ -76,8 +76,8 @@ def rasterize(g: dict[str, torch.Tensor], viewmats: torch.Tensor, Ks: torch.Tens
 
 
 def importance_topk(g: dict[str, torch.Tensor], viewmats, Ks, keep: int) -> torch.Tensor:
-    """Indices of the `keep` Gaussians with the highest LightGaussian importance: opacity x projected area
-    summed over the views, times the largest scale^0.1."""
+    """Indices of the `keep` Gaussians with the highest importance, a score adapted from LightGaussian: opacity x
+    projected area summed over the views, times the largest scale^0.1."""
     score = torch.zeros(len(g["means"]), device=g["means"].device, dtype=torch.float64)
     for v in range(len(viewmats)):
         with torch.no_grad():

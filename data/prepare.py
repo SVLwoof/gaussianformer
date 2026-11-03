@@ -2,8 +2,8 @@
 20k-Gaussian input.
 
 Per object: decode the 3DGS PLY, center it, turn it Y-up and scale it into [-0.45, 0.45]^3; render the
-28 views of cameras.all_views() from the full splat; keep the 20k Gaussians with the highest LightGaussian
-importance and fine-tune them (L1 + SSIM, no densification) to match the full splat from 64 views
+28 views of cameras.all_views() from the full splat; keep the 20k Gaussians with the highest importance (a score
+adapted from LightGaussian) and fine-tune them (L1 + SSIM, no densification) to match the full splat from 64 views
 (gaussianformer/splat.py). Objects whose maximum opacity is below 0.4 are skipped. Resumable; shard with
 --task / --n_tasks.
 
