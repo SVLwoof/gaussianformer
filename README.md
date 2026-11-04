@@ -1,6 +1,8 @@
 <h1 align="center">GaussianFormer: Transformer Rendering of 3D Gaussian Splats</h1>
 
 <p align="center">
+  <a href="https://svlwoof.github.io/gaussianrenderformer/"><strong>Project page</strong></a>
+  ·
   <a href="https://huggingface.co/shahafvl/gaussianformer"><strong>Pretrained model</strong></a>
   ·
   <a href="https://huggingface.co/collections/shahafvl/gaussianformer-6abb727b461d7c89d5308f1c"><strong>All checkpoints</strong></a>
