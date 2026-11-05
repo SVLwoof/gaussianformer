@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "A paper on GaussianFormer is in preparation. Until then, please cite this repository and RenderFormer."
+message: "If you use this software, please cite the paper below and RenderFormer."
 title: "GaussianFormer: Transformer Rendering of 3D Gaussian Splats"
 type: software
 url: "https://github.com/SVLwoof/gaussianformer"
@@ -9,6 +9,18 @@ authors:
     given-names: "Shahaf"
   - family-names: "Benaim"
     given-names: "Sagie"
+preferred-citation:
+  type: article
+  title: "GaussianRenderFormer: Transformer-based Rendering of 3D Gaussian Splats"
+  authors:
+    - family-names: "Valencia Levy"
+      given-names: "Shahaf"
+    - family-names: "Benaim"
+      given-names: "Sagie"
+  journal: "arXiv preprint arXiv:2611.05593"
+  year: 2026
+  doi: "10.48550/arXiv.2611.05593"
+  url: "https://arxiv.org/abs/2611.05593"
 references:
   - type: conference-paper
     authors:

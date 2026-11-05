@@ -3,6 +3,8 @@
 <p align="center">
   <a href="https://svlwoof.github.io/gaussianrenderformer/"><strong>Project page</strong></a>
   ·
+  <a href="https://arxiv.org/abs/2611.05593"><strong>Paper</strong></a>
+  ·
   <a href="https://huggingface.co/shahafvl/gaussianformer"><strong>Pretrained model</strong></a>
   ·
   <a href="https://huggingface.co/collections/shahafvl/gaussianformer-6abb727b461d7c89d5308f1c"><strong>All checkpoints</strong></a>
@@ -189,7 +191,16 @@ data is the Objaverse_Splats subset of [Objaverse](https://objaverse.allenai.org
 
 ## Citation
 
-A paper on GaussianFormer is in preparation and will be presented at a later date; its citation will be added here.
+The paper ([arXiv:2611.05593](https://arxiv.org/abs/2611.05593)) calls the model GaussianRenderFormer:
+
+```bibtex
+@article{valencialevy2026gaussianrenderformer,
+  title     = {GaussianRenderFormer: Transformer-based Rendering of 3D Gaussian Splats},
+  author    = {Valencia Levy, Shahaf and Benaim, Sagie},
+  journal   = {arXiv preprint arXiv:2611.05593},
+  year      = {2026}
+}
+```
 
 GaussianFormer builds on RenderFormer; please also cite:
 
