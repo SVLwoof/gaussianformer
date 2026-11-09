@@ -138,7 +138,7 @@ class AttentionLayer(nn.Module):
 
 
 class TransformerEncoder(nn.Module):
-    """Scene encoder: self-attention over the Gaussian and register tokens with 3-D RoPE."""
+    """Scene encoder: self-attention over the Gaussian and register tokens with 3D RoPE."""
 
     def __init__(self, num_layers: int, num_heads: int, dim: int, ffn_hidden_dim: int, rope_dim: int):
         super().__init__()
@@ -156,8 +156,8 @@ class TransformerEncoder(nn.Module):
 class TransformerDecoder(nn.Module):
     """View decoder: patch tokens cross-attend to the scene tokens, then self-attend.
 
-    RoPE per head: the pretrained 3-D band (camera origin for patches, Gaussian position for
-    Gaussians), then with proj_rope_2d a 2-D band in the channel pairs right after it
+    RoPE per head: the pretrained 3D band (camera origin for patches, Gaussian position for
+    Gaussians), then with proj_rope_2d a 2D band in the channel pairs right after it
     (patch center for patches, projected position for Gaussians).
     """
 
@@ -170,7 +170,7 @@ class TransformerDecoder(nn.Module):
                                      for _ in range(num_layers)])
         self.rope_emb = SpatialRotaryEmbedding(rope_dim)
         if proj_rope_2d:
-            assert 3 * rope_dim // 2 + ray_rope_2d_dim <= self.head_dim // 2, "not enough head channels for 2-D RoPE"
+            assert 3 * rope_dim // 2 + ray_rope_2d_dim <= self.head_dim // 2, "not enough head channels for 2D RoPE"
             self.rope_uv = SpatialRotaryEmbedding(ray_rope_2d_dim, pos_dim=2, pos_scale=ray_rope_2d_scale)
         self.grad_checkpoint = grad_checkpoint
         self.key_embed = None  # cov_key_embed: per-layer zero-initialized embedding of the footprint on the keys

@@ -10,7 +10,7 @@
 # The final recipe (dense cross-attention, projected footprint on the keys), Table tab:ablations:
 #   full           all changes
 #   no_footprint   without the projected footprint
-#   no_rope2d      without the 2-D RoPE of projected positions
+#   no_rope2d      without the 2D RoPE of projected positions
 #   patch8         8 x 8 patches (and no ray-embedding upsampling)
 #   windowed       windowed cross-attention (each tile of patches sees only the Gaussians that reach it)
 #   no_eps2d       the footprint without gsplat's 0.3 px^2 term
@@ -18,7 +18,7 @@
 #   seed1          all changes, a second run (--seed 1)
 # The recipe before the footprint (windowed cross-attention, no footprint), sections exp_scaling and exp_gap:
 #   pre            all changes before the footprint (also N = 1,000 of the N-sweep)
-#   pre_no_rope2d  the same without the 2-D RoPE (the full-scale pair with DATA=data/train, see below)
+#   pre_no_rope2d  the same without the 2D RoPE (the full-scale pair with DATA=data/train, see below)
 #   raster_target  trained on gsplat renders of its own pruned input instead of the full-splat renders
 #   n1 n10 n100    N-sweep: 1, 10 or 100 objects, repeated to 1,000 entries per epoch
 #   all            N-sweep: all 26,820 training objects

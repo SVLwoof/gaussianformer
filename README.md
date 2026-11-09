@@ -117,13 +117,13 @@ motion clips next to the rasterized input.
 
 | Stage | Tokens | Layers |
 |---|---|---|
-| Scene encoder | one per Gaussian (a linear map of its 14 parameters), plus 16 registers; 3-D RoPE on positions | 12 self-attention layers, view-independent |
+| Scene encoder | one per Gaussian (a linear map of its 14 parameters), plus 16 registers; 3D RoPE on positions | 12 self-attention layers, view-independent |
 | View decoder | one per 4×4-pixel patch, from its ray directions | 6 layers of cross-attention to the scene tokens and patch self-attention, then a DPT head |
 
 Changes over RenderFormer besides the input tokens (options in `gaussianformer/models/config.py`):
 
 - `proj_rope_2d`: each Gaussian is projected into the view, and its image position enters the cross-attention as a
-  2-D RoPE matched against each patch's position.
+  2D RoPE matched against each patch's position.
 - `cov_key_embed`: each Gaussian's covariance is projected into the view, and its footprint in the image (the sizes
   and orientation of its two axes) is added to the Gaussian's key in the cross-attention through a zero-initialized
   linear layer per decoder layer, so each patch can tell how far a Gaussian reaches.

@@ -6,7 +6,7 @@ The analysis runs on the native-resolution crop: the square box of evaluate.crop
 spectral replicas). The 8-bit crops (reference, model, raster) are saved to --crops for paper/eval/gap_shift.py and
 paper/eval/gap_overlap.py; each row has the box (y0, y1, x0, x1 in the 512 px frame).
 
-(a) Frequency bands. Per crop and channel: a separable Hann window, the 2-D FFT, radial frequency
+(a) Frequency bands. Per crop and channel: a separable Hann window, the 2D FFT, radial frequency
 r = sqrt(fx^2 + fy^2) in cycles per pixel. Octave bands with edges 0, 1/64, 1/32, 1/16, 1/8, 1/4, and the top band
 holds everything above 1/4 up to the corner (0.71). Per band: err_share = the band's share of the error energy
 |F(x - ref)|^2, power ratio = band power of x over band power of ref. A Tukey window (alpha 0.25) checks the choice.

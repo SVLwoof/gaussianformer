@@ -17,7 +17,7 @@ if [[ $BASE == checkpoints/* ]]; then
       --steps 402000 --decay_steps 402000 --lpips_weight 0 --bg_weight 1
 fi
 
-# 3. Projected 2-D RoPE, projected footprint and 4 px patches (dense cross-attention): a short recovery at 256 px.
+# 3. Projected 2D RoPE, projected footprint and 4 px patches (dense cross-attention): a short recovery at 256 px.
 "${RUN[@]}" --init "$BASE" --model_cfg "${FINE[@]}" --save_dir checkpoints/3_recovery \
     --resolution 256 --steps 3000 --warmup_steps 101 --decay_steps 1000 --save_every 1000 --lpips_weight 0
 

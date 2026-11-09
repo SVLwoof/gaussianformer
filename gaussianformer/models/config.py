@@ -5,14 +5,14 @@ from dataclasses import dataclass, field, replace
 
 @dataclass(frozen=True)
 class GaussianFormerConfig:
-    # Scene encoder: one token per Gaussian, 3-D RoPE on its position.
+    # Scene encoder: one token per Gaussian, 3D RoPE on its position.
     latent_dim: int = 768
     num_layers: int = 12
     num_heads: int = 6
     dim_feedforward: int = 768 * 4
     num_register_tokens: int = 16
     pos_pe_num_freqs: int = 12
-    """Rotary dimension of the 3-D position RoPE (shared with the view decoder)."""
+    """Rotary dimension of the 3D position RoPE (shared with the view decoder)."""
 
     # View decoder: one token per image patch, cross-attention to the scene tokens, DPT head.
     view_transformer_latent_dim: int = 768
@@ -27,11 +27,11 @@ class GaussianFormerConfig:
     dpt_out_channels: list[int] = field(default_factory=lambda: [96, 192, 384, 768])
 
     proj_rope_2d: bool = False
-    """2-D RoPE in the cross-attention: keys carry each Gaussian's projected image position, queries
-    their patch center; patch self-attention uses the same 2-D band."""
+    """2D RoPE in the cross-attention: keys carry each Gaussian's projected image position, queries
+    their patch center; patch self-attention uses the same 2D band."""
     ray_rope_2d_dim: int = 16
     ray_rope_2d_scale: float = 0.25
-    """Patch coordinates are multiplied by this before the 2-D RoPE."""
+    """Patch coordinates are multiplied by this before the 2D RoPE."""
 
     xattn_window: int = 0
     """Tile size in patches for windowed cross-attention: each tile attends only to the Gaussians
